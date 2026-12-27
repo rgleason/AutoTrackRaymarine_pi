@@ -332,10 +332,6 @@ class CataloguePullRequest(unittest.TestCase):
             self.push(publication, reviewed, phase="fork-test")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ForkAccess(unittest.TestCase):
     def test_fork_of_a_fork_is_accepted(self):
         catalogue.check_access(FakeGitHub(), "douwefokkema/plugins", "OpenCPN/plugins")
@@ -343,3 +339,7 @@ class ForkAccess(unittest.TestCase):
     def test_unrelated_fork_is_refused(self):
         with self.assertRaisesRegex(ValueError, "not a fork"):
             catalogue.check_access(FakeGitHub(), "someone/plugins", "OpenCPN/plugins")
+
+
+if __name__ == "__main__":
+    unittest.main()
