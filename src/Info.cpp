@@ -41,7 +41,7 @@ void InfoDialog::UpdateInfo() {
   wxString pilot_heading;
   if (m_pi->m_pilot_heading == -1. ||
       isnan(m_pi->m_pilot_heading) || m_pi->m_pilot_state == STANDBY) {
-    pilot_heading = _("----");
+    pilot_heading = "----";
   } else {
     pilot_heading << wxString::Format(wxString("%4.1f", wxConvUTF8),
                                       m_pi->m_pilot_heading);
@@ -49,7 +49,7 @@ void InfoDialog::UpdateInfo() {
   TextStatus14->SetValue(pilot_heading);
   wxString heading;
   if (isnan(m_pi->m_vessel_heading)) {
-    heading = _("----");
+    heading = "----";
   } else if (isnan(m_pi->m_var)) {
     heading = _("no variation");
     TextStatus12->SetForegroundColour(wxColour(255, 255, 255));
@@ -63,18 +63,22 @@ void InfoDialog::UpdateInfo() {
   TextStatus12->SetValue(heading);
   wxString xte;
   if (m_pi->m_XTE == 100000.) {
-    xte = _("----");
+    xte = "----";
   } else {
     xte << wxString::Format(wxString("%6.1f", wxConvUTF8), m_pi->m_XTE);
   }
   TextStatus121->SetValue(xte);
+#ifdef OWN_TITLE_ROW
+  // The screen was turned, or OpenCPN's window got its size after the start
+  if (IsShown() && m_screen != android_dialog::UsableScreen()) Place();
+#endif
 }
 
 void InfoDialog::OnAuto(wxCommandEvent& event) {
     if (!m_pi->m_pilot_seen) {
         LOG_INFO(wxT("Pilot not seen"));
         m_pi->ShowErrorDialog();
-        m_pi->DisplayErrorText("Pilot not seen");
+        m_pi->DisplayErrorText(_("Pilot not seen"));
     }
   m_pi->SetPilotAuto();   // sent auto command to pilot
   m_pi->SetAuto();
@@ -84,7 +88,7 @@ void InfoDialog::OnAuto(wxCommandEvent& event) {
 void InfoDialog::OnStandby(wxCommandEvent& event) {
     if (!m_pi->m_pilot_seen) {
         m_pi->ShowErrorDialog();
-        m_pi->DisplayErrorText("Pilot not seen");
+        m_pi->DisplayErrorText(_("Pilot not seen"));
     }
   
   m_pi->SetPilotStandby();
@@ -155,3 +159,106 @@ void InfoDialog::OnMinusOne(wxCommandEvent& event) {
 void InfoDialog::OnPlusOne(wxCommandEvent& event) {
   m_pi->ChangePilotHeading(1);
 }
+
+#ifdef OWN_TITLE_ROW
+void InfoDialog::SetUpForAndroid() {
+  m_titleRow = android_dialog::AddTitleRow(this, [this]() { OnUserChange(); });
+
+  // The buttons and boxes fill the window, whatever its size
+  wxSizer* contents = StaticLine1->GetContainingSizer();
+  for (wxSizerItem* item : contents->GetChildren()) {
+    wxGridSizer* grid = wxDynamicCast(item->GetSizer(), wxGridSizer);
+    if (!grid) continue;
+    item->SetFlag(wxEXPAND | wxLEFT | wxRIGHT);
+    item->SetProportion(grid->GetCols() == 2 ? 4 : 1);
+    for (wxSizerItem* cell : grid->GetChildren()) {
+      cell->SetFlag(wxEXPAND | wxALL);
+      cell->SetBorder(3);
+    }
+  }
+  // Values only: a tap must not open the keyboard
+  wxTextCtrl* values[] = {TextStatus11, TextStatus12, TextStatus14,
+                          TextStatus121};
+  for (wxTextCtrl* value : values) value->SetEditable(false);
+
+  // First time: the size the text needs, at the top right of the chart
+  const wxRect screen = android_dialog::UsableScreen();
+  m_points = android_dialog::FitText(
+      this, wxSize(screen.width * 9 / 10, screen.height * 9 / 10),
+      android_dialog::DialogFontSize() * 6 / 10,
+      android_dialog::DialogFontSize(), android_dialog::DialogFontSize(),
+      [this](int points) { SetControlSizes(points); });
+  const wxSize size = ClientToWindowSize(GetSizer()->GetMinSize());
+  m_wanted = wxRect(wxPoint(screen.GetRight() + 1 - size.x, screen.y), size);
+
+  // Where the user left it
+  wxFileConfig* pConf = GetOCPNConfigObject();
+  pConf->SetPath(_T("/Settings/AutoTrackRaymarine"));
+  long x, y, width, height;
+  if (pConf->Read("AndroidX", &x) && pConf->Read("AndroidY", &y) &&
+      pConf->Read("AndroidWidth", &width) &&
+      pConf->Read("AndroidHeight", &height) && width > 0 && height > 0)
+    m_wanted = wxRect(x, y, width, height);
+  Place();
+
+  // The plugin recolours the buttons and boxes as the pilot's state changes
+  Bind(wxEVT_IDLE, [this](wxIdleEvent& event) {
+    android_dialog::SyncColours(this, m_colours);
+    event.Skip();
+  });
+  android_dialog::SyncColours(this, m_colours);
+}
+
+void InfoDialog::SetColours() {
+  m_titleRow->SetColours();
+  android_dialog::SyncColours(this, m_colours);
+  Refresh();
+}
+
+void InfoDialog::SetControlSizes(int points) {
+  // The layout has 10 point text, with larger text on the buttons
+  android_dialog::SetTextSize(this, points, 10);
+  wxTextCtrl* names[] = {pilot_state, heading, track, XTE};
+  for (wxTextCtrl* name : names)
+    name->SetMinSize(android_dialog::TouchSize(name, name->GetValue()));
+  wxTextCtrl* values[] = {TextStatus11, TextStatus12, TextStatus14,
+                          TextStatus121};
+  for (wxTextCtrl* value : values)
+    value->SetMinSize(android_dialog::TouchSize(value, _("no variation")));
+  wxButton* buttons[] = {buttonAuto,   buttonStandby, buttonTrack,
+                         buttonDecOne, buttonDecTen,  buttonIncTen,
+                         buttonIncOne};
+  for (wxButton* button : buttons)
+    button->SetMinSize(android_dialog::TouchSize(button, button->GetLabel()));
+}
+
+void InfoDialog::Place() {
+  m_screen = android_dialog::UsableScreen();
+  android_dialog::PlaceOnScreen(this, m_wanted);
+  const wxSize room = GetClientSize();
+  if (room == m_fitted) return;
+  m_fitted = room;
+  // Text as large as the window has room for
+  const int normal = android_dialog::DialogFontSize();
+  m_points = android_dialog::FitText(
+      this, room, normal * 6 / 10, normal * 3, m_points,
+      [this](int points) { SetControlSizes(points); });
+}
+
+void InfoDialog::OnUserChange() {
+  m_wanted = GetRect();
+  Place();
+  // Saved now: Android may end OpenCPN without closing the plugins
+  wxFileConfig* pConf = GetOCPNConfigObject();
+  pConf->SetPath(_T("/Settings/AutoTrackRaymarine"));
+  pConf->Write("AndroidX", (long)m_wanted.x);
+  pConf->Write("AndroidY", (long)m_wanted.y);
+  pConf->Write("AndroidWidth", (long)m_wanted.width);
+  pConf->Write("AndroidHeight", (long)m_wanted.height);
+}
+
+bool InfoDialog::Show(bool show) {
+  if (show) Place();
+  return m_dialog::Show(show);
+}
+#endif

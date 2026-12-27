@@ -25,14 +25,14 @@ void initialize_images(void)
 #ifdef PLUGIN_USE_SVG
     wxFileName fn;
     fn.SetPath(GetPluginDataDir("AutoTrackRaymarine_pi"));
-    fn.AppendDir(_T("data"));
-    fn.SetFullName(_T("tracking.svg"));
+    fn.AppendDir("data");
+    fn.SetFullName("tracking.svg");
     _svg_tracking = fn.GetFullPath();
 	
-    fn.SetFullName(_T("tracking_rollover.svg"));
+    fn.SetFullName("tracking_rollover.svg");
     _svg_tracking_rollover = fn.GetFullPath();
 
-    fn.SetFullName(_T("tracking_toggled.svg"));
+    fn.SetFullName("tracking_toggled.svg");
     _svg_tracking_toggled = fn.GetFullPath();
 #endif
 	

@@ -70,7 +70,7 @@ set(LONG_DESCRIPTION "Route tracking and remote control for Evolution pilots")
 
 set(VERSION_MAJOR "2")
 set(VERSION_MINOR "3")
-set(VERSION_PATCH "10")
+set(VERSION_PATCH "11")
 set(VERSION_TWEAK "0")
 set(VERSION_DATE  "27/12/2026")#DD/MM/YYYY format
 
@@ -177,6 +177,7 @@ SET(SRCS
       src/Info.cpp
       src/icons.cpp
       src/ErrorDialog.cpp
+      src/android_dialog.cpp
 	)
 	
 SET (HDRS
@@ -188,6 +189,7 @@ SET (HDRS
       src/Info.h
       src/icons.h
       src/ErrorDialog.h
+      src/android_dialog.h
 	  src/PreferencesDialog.h
 )	
 

@@ -28,6 +28,7 @@
 #define INC_PREFERENCESDIALOG_H
 
 #include "AutoTrackRaymarine_pi.h"
+#include "android_dialog.h"
 #include "AutotrackPrefsUI.h"
 
 class PreferencesDialog : public PreferencesDialogBase
@@ -35,7 +36,13 @@ class PreferencesDialog : public PreferencesDialogBase
 public:
     PreferencesDialog(wxWindow *parent, AutoTrackRaymarine_pi &pi )
         : PreferencesDialogBase(parent), m_pi(pi) {
-      
+#ifdef OWN_TITLE_ROW
+      SetUpForAndroid();
+#else
+      AlignLabels();
+      GetSizer()->Fit(this);
+      Centre(wxBOTH);
+#endif
     }
     ~PreferencesDialog();
 
@@ -45,6 +52,17 @@ private:
     void OnCancel( wxCommandEvent& event );
     void OnOk( wxCommandEvent& event );
     void OnDefault(wxCommandEvent& event);
+    void AlignLabels();
+
+#ifdef OWN_TITLE_ROW
+    void SetUpForAndroid();
+    android_dialog::TitleRow* m_titleRow;
+
+public:
+    void SetColours();
+
+private:
+#endif
 
     AutoTrackRaymarine_pi &m_pi;
 };

@@ -6,12 +6,20 @@
 ///////////////////////////////////////////////////////////////////////////
 
 #include "AutotrackPrefsUI.h"
+#include "android_dialog.h"
 
 ///////////////////////////////////////////////////////////////////////////
 
 PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style ) : wxDialog( parent, id, title, pos, size, style )
 {
 	this->SetSizeHints( wxSize( -1,-1 ), wxSize( -1,-1 ) );
+
+	// The settings; on Android on a page that scrolls when it does not fit
+	wxWindow* page = this;
+#ifdef OWN_TITLE_ROW
+	m_page = new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL|wxVSCROLL );
+	page = m_page;
+#endif
 
 	wxFlexGridSizer* fgSizer8;
 	fgSizer8 = new wxFlexGridSizer( 0, 2, 0, 0 );
@@ -28,14 +36,14 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer162->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
 	wxStaticBoxSizer* sbSizer5;
-	sbSizer5 = new wxStaticBoxSizer( new wxStaticBox( this, wxID_ANY, _("Settings") ), wxVERTICAL );
+	sbSizer5 = new wxStaticBoxSizer( new wxStaticBox( page, wxID_ANY, _("Settings") ), wxVERTICAL );
 
 	wxFlexGridSizer* fgSizer191;
 	fgSizer191 = new wxFlexGridSizer( 0, 2, 0, 0 );
 	fgSizer191->SetFlexibleDirection( wxBOTH );
 	fgSizer191->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
-	m_staticText101 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Max Correction Angle   "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText101 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Max Correction Angle"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText101->Wrap( -1 );
 	fgSizer191->Add( m_staticText101, 0, wxALL, 5 );
 
@@ -50,7 +58,7 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer1911->SetFlexibleDirection( wxBOTH );
 	fgSizer1911->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
-	m_staticText1011 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Sensitivity                     "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText1011 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Sensitivity"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText1011->Wrap( -1 );
 	fgSizer1911->Add( m_staticText1011, 0, wxALL, 5 );
 
@@ -65,7 +73,7 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer19111->SetFlexibleDirection( wxBOTH );
 	fgSizer19111->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
-	m_staticText10111 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Logging On                "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText10111 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Logging On"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText10111->Wrap( -1 );
 	fgSizer19111->Add( m_staticText10111, 0, wxALL, 5 );
 
@@ -80,7 +88,7 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer1911131->SetFlexibleDirection( wxBOTH );
 	fgSizer1911131->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
-	m_staticText1011131 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Don't change PID parameters unless you know what you do    "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText1011131 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Don't change PID parameters unless you know what you do"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText1011131->Wrap( -1 );
 	fgSizer1911131->Add( m_staticText1011131, 0, wxALL, 5 );
 
@@ -95,7 +103,7 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer191111->SetFlexibleDirection( wxBOTH );
 	fgSizer191111->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
-	m_staticText101111 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Proportional              "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText101111 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Proportional"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText101111->Wrap( -1 );
 	fgSizer191111->Add( m_staticText101111, 0, wxALL, 5 );
 
@@ -110,7 +118,7 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer191112->SetFlexibleDirection( wxBOTH );
 	fgSizer191112->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
-	m_staticText101112 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Integral                     "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText101112 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Integral"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText101112->Wrap( -1 );
 	fgSizer191112->Add( m_staticText101112, 0, wxALL, 5 );
 
@@ -125,7 +133,7 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer191113->SetFlexibleDirection( wxBOTH );
 	fgSizer191113->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
-	m_staticText101113 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Differential               "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText101113 = new wxStaticText( sbSizer5->GetStaticBox(), wxID_ANY, _("Differential"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText101113->Wrap( -1 );
 	fgSizer191113->Add( m_staticText101113, 0, wxALL, 5 );
 
@@ -139,6 +147,22 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer162->Add( sbSizer5, 1, wxEXPAND, 5 );
 
 
+#ifdef OWN_TITLE_ROW
+	delete fgSizer8;
+	m_page->SetSizer( fgSizer162 );
+
+	m_sdbSizer1 = new wxStdDialogButtonSizer();
+	m_sdbSizer1OK = new wxButton( this, wxID_OK );
+	m_sdbSizer1->AddButton( m_sdbSizer1OK );
+	m_sdbSizer1Cancel = new wxButton( this, wxID_CANCEL );
+	m_sdbSizer1->AddButton( m_sdbSizer1Cancel );
+	m_sdbSizer1->Realize();
+
+	wxBoxSizer* contents = new wxBoxSizer( wxVERTICAL );
+	contents->Add( m_page, 1, wxEXPAND );
+	contents->Add( m_sdbSizer1, 0, wxALIGN_RIGHT|wxALL, 5 );
+	this->SetSizer( contents );
+#else
 	fgSizer8->Add( fgSizer162, 1, wxEXPAND, 5 );
 
 	wxFlexGridSizer* fgSizer181;
@@ -188,6 +212,7 @@ PreferencesDialogBase::PreferencesDialogBase( wxWindow* parent, wxWindowID id, c
 	fgSizer8->Fit( this );
 
 	this->Centre( wxBOTH );
+#endif
 
 	// Connect Events
 	m_sdbSizer1OK->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( PreferencesDialogBase::OnOk ), NULL, this );

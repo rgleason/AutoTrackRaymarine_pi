@@ -62,31 +62,9 @@ AutoTrackRaymarine_pi::AutoTrackRaymarine_pi(void* ppimgr)
   // Create the PlugIn icons
   initialize_images();
 
-  // Create the PlugIn icons  -from shipdriver
-  // loads png file for the listing panel icon
-  wxFileName fn;
-  auto path = GetPluginDataDir("AutoTrackRaymarine_pi");
-  fn.SetPath(path);
-  fn.AppendDir("data");
-  fn.SetFullName("tracking_panel.png");
-
-  path = fn.GetFullPath();
-
-  wxInitAllImageHandlers();
-  wxLogDebug(wxString("Using icon path: ") + path);
-  if (!wxImage::CanRead(path)) {
-    wxLogDebug("Initiating image handlers.");
-    wxInitAllImageHandlers();
-  }
-  wxImage panelIcon(path);
-  if (panelIcon.IsOk())
-    m_panelBitmap = wxBitmap(panelIcon);
-  else
-    wxLogWarning("AutoTrackRaymarine panel icon has NOT been loaded");
-  // End of from Shipdrive
-
   m_info_dialog = NULL;
   m_PreferencesDialog = NULL;
+  m_ErrorDialog = NULL;
   m_pdeficon = new wxBitmap(*_img_AutoTrackRaymarine);
   m_initialized = false;
 }
@@ -102,7 +80,7 @@ int AutoTrackRaymarine_pi::Init(void) {
 
   // Read Config
   wxFileConfig* pConf = GetOCPNConfigObject();
-  pConf->SetPath(_T("/Settings/AutoTrackRaymarine"));
+  pConf->SetPath("/Settings/AutoTrackRaymarine");
 
   m_heading_set = false;
   g_verbose = 0;
@@ -136,11 +114,11 @@ int AutoTrackRaymarine_pi::Init(void) {
   p.sensitivity = pConf->Read("Sensitivity", 100.);
   wxString temp;
   pConf->Read(wxT("P_Factor"), &temp, P_FACTOR);
-  temp.ToDouble(&p.p_factor);
+  if (!ParseNumber(temp, &p.p_factor)) ParseNumber(P_FACTOR, &p.p_factor);
   pConf->Read(wxT("I_Factor"), &temp, I_FACTOR);
-  temp.ToDouble(&p.i_factor);
+  if (!ParseNumber(temp, &p.i_factor)) ParseNumber(I_FACTOR, &p.i_factor);
   pConf->Read(wxT("D_Factor"), &temp, D_FACTOR);
-  temp.ToDouble(&p.d_factor);
+  if (!ParseNumber(temp, &p.d_factor)) ParseNumber(D_FACTOR, &p.d_factor);
   ShowInfoDialog();
   m_XTE_refreshed = false;
   m_route_active = false;
@@ -154,14 +132,14 @@ int AutoTrackRaymarine_pi::Init(void) {
 
 #ifdef PLUGIN_USE_SVG
   m_tool_id = InsertPlugInToolSVG(
-      _T( "AutoTrackRaymarine" ), _svg_tracking, _svg_tracking_toggled,
+      "AutoTrackRaymarine", _svg_tracking, _svg_tracking_toggled,
       _svg_tracking_toggled, wxITEM_NORMAL, _("Tracking"),
-      _T( "Track Following for Raymarine Evolution Pilots" ), NULL,
+      "Track Following for Raymarine Evolution Pilots", NULL,
       TRACKING_TOOL_POSITION, 0, this);
 #else
   m_tool_id = InsertPlugInTool(
-      _T(""), _img_AutoTrackRaymarine, _img_AutoTrackRaymarine, wxITEM_NORMAL,
-      _("AutoTrackRaymarine"), _T(""), NULL, TRACKING_TOOL_POSITION, 0, this);
+      "", _img_AutoTrackRaymarine, _img_AutoTrackRaymarine, wxITEM_NORMAL,
+      _("AutoTrackRaymarine"), "", NULL, TRACKING_TOOL_POSITION, 0, this);
 #endif
 
   SetStandby();
@@ -241,7 +219,7 @@ int AutoTrackRaymarine_pi::Init(void) {
 // wxBitmap* AutoTrackRaymarine_pi::GetPlugInBitmap() { return m_pdeficon; }
 
 wxString AutoTrackRaymarine_pi::GetCommonName() {
-  return _T(PLUGIN_COMMON_NAME);
+  return PLUGIN_COMMON_NAME;
 }
 int AutoTrackRaymarine_pi::GetAPIVersionMajor() {
   return OCPN_API_VERSION_MAJOR;
@@ -268,7 +246,43 @@ int AutoTrackRaymarine_pi::GetPlugInVersionTweak() {
   return PLUGIN_VERSION_TWEAK;
 }
 
-wxBitmap* AutoTrackRaymarine_pi::GetPlugInBitmap() { return &m_panelBitmap; }
+// The icon in OpenCPN's plugin list. OpenCPN shows it at about 40 pixels on a
+// desktop and over 100 on a phone, so draw the SVG large enough to be scaled
+// down only.
+wxBitmap* AutoTrackRaymarine_pi::GetPlugInBitmap() {
+  if (m_panelBitmap.IsOk()) return &m_panelBitmap;
+  const int size = 128;
+  wxFileName fn;
+  fn.SetPath(GetPluginDataDir("AutoTrackRaymarine_pi"));
+  fn.AppendDir("data");
+  fn.SetFullName("tracking_panel.svg");
+  if (fn.FileExists()) {
+#if wxCHECK_VERSION(3, 1, 6) && !defined(__OCPN__ANDROID__)
+    wxBitmapBundle bundle =
+        wxBitmapBundle::FromSVGFile(fn.GetFullPath(), wxSize(size, size));
+    if (bundle.IsOk()) m_panelBitmap = bundle.GetBitmap(wxSize(size, size));
+#endif
+    if (!m_panelBitmap.IsOk())
+      m_panelBitmap = GetBitmapFromSVGFile(fn.GetFullPath(), size, size);
+  }
+  if (!m_panelBitmap.IsOk()) {
+    fn.SetFullName("tracking_panel.png");
+    wxImage png;
+    if (fn.FileExists() && png.LoadFile(fn.GetFullPath(), wxBITMAP_TYPE_PNG))
+      m_panelBitmap = wxBitmap(png);
+  }
+  if (!m_panelBitmap.IsOk()) m_panelBitmap = *_img_AutoTrackRaymarine;
+  return &m_panelBitmap;
+}
+
+// OpenCPN has changed between day, dusk and night
+void AutoTrackRaymarine_pi::SetColorScheme(PI_ColorScheme) {
+#ifdef OWN_TITLE_ROW
+  if (m_info_dialog) m_info_dialog->SetColours();
+  if (m_PreferencesDialog) m_PreferencesDialog->SetColours();
+  if (m_ErrorDialog) m_ErrorDialog->SetColours();
+#endif
+}
 
 // wxBitmap *AutoTrackRaymarine_pi::GetPlugInBitmap() { return m_pdeficon; }
 
@@ -303,7 +317,7 @@ bool AutoTrackRaymarine_pi::DeInit(void) {
 
   // save config
   wxFileConfig* pConf = GetOCPNConfigObject();
-  pConf->SetPath(_T("/Settings/AutoTrackRaymarine"));
+  pConf->SetPath("/Settings/AutoTrackRaymarine");
   pConf->Write(wxT("VerboseLog"), g_verbose);
 
   if (m_info_dialog) {
@@ -477,7 +491,7 @@ bool AutoTrackRaymarine_pi::RenderGLOverlay(wxGLContext* pcontext,
   }
   if (!m_variation_seen) {
     ShowErrorDialog();
-    DisplayErrorText(_("no variation\n Activate WMM plugin"));
+    DisplayErrorText(_("No variation\n Activate WMM plugin"));
   }
 
   if (m_info_dialog) {
@@ -489,11 +503,13 @@ bool AutoTrackRaymarine_pi::RenderGLOverlay(wxGLContext* pcontext,
 void AutoTrackRaymarine_pi::ShowInfoDialog() {
   if (!m_info_dialog) {
     wxFileConfig* pConf = GetOCPNConfigObject();
-    pConf->SetPath(_T("/Settings/AutoTrackRaymarine"));
+    pConf->SetPath("/Settings/AutoTrackRaymarine");
     wxPoint pos(pConf->Read("PosX", 0L), pConf->Read("PosY", 50));
 
     m_info_dialog = new InfoDialog(GetOCPNCanvasWindow(), this);
+#ifndef OWN_TITLE_ROW
     m_info_dialog->SetPosition(pos);
+#endif
     m_info_dialog->EnableHeadingButtons(false);
     m_info_dialog->EnableTrackButton(false);
 
@@ -514,7 +530,7 @@ void AutoTrackRaymarine_pi::ShowPreferences() {
   if (!m_PreferencesDialog) {
     m_PreferencesDialog = new PreferencesDialog(GetOCPNCanvasWindow(), *this);
     wxIcon icon;
-    icon.CopyFromBitmap(*_img_AutoTrackRaymarine);
+    icon.CopyFromBitmap(*GetPlugInBitmap());
     m_PreferencesDialog->SetIcon(icon);
   }
   m_PreferencesDialog->Show();
@@ -535,7 +551,7 @@ void AutoTrackRaymarine_pi::HideErrorDialog() {
 }
 
 wxString AutoTrackRaymarine_pi::StandardPath() {
-  wxStandardPathsBase& std_path = wxStandardPathsBase::Get();
+  wxStandardPaths& std_path = wxStandardPaths::Get();
   wxString s = wxFileName::GetPathSeparator();
 
 #if defined(__WXMSW__)
@@ -543,19 +559,19 @@ wxString AutoTrackRaymarine_pi::StandardPath() {
 #elif defined(__WXGTK__) || defined(__WXQT__)
   wxString stdPath = std_path.GetUserDataDir();
 #elif defined(__WXOSX__)
-  wxString stdPath = (std_path.GetUserConfigDir() + s + _T("opencpn"));
+  wxString stdPath = (std_path.GetUserConfigDir() + s + "opencpn");
 #endif
 
-  stdPath += s + _T("plugins");
+  stdPath += s + "plugins";
   if (!wxDirExists(stdPath)) wxMkdir(stdPath);
 
-  stdPath += s + _T("AutoTrackRaymarine");
+  stdPath += s + "AutoTrackRaymarine";
 
 #ifdef __WXOSX__
   // Compatibility with pre-OCPN-4.2; move config dir to
   // ~/Library/Preferences/opencpn if it exists
   wxString oldPath =
-      (std_path.GetUserConfigDir() + s + _T("plugins") + s + _T("weatherfax"));
+      (std_path.GetUserConfigDir() + s + "plugins" + s + "weatherfax");
   if (wxDirExists(oldPath) && !wxDirExists(stdPath)) {
     wxLogMessage("weatherfax_pi: moving config dir %s to %s", oldPath, stdPath);
     wxRenameFile(oldPath, stdPath);
@@ -614,7 +630,7 @@ void AutoTrackRaymarine_pi::SetActiveLegInfo(Plugin_Active_Leg_Info& leg_info) {
   } else {
     m_heading_change = 0.;
   }
-  LOG_VERBOSE(_("nextwp= %s, m_BTW= %f, m_DTW= %f, m_XTE= %f, arrv= %i, "
+  LOG_VERBOSE(wxString("nextwp= %s, m_BTW= %f, m_DTW= %f, m_XTE= %f, arrv= %i, "
                 "todest= %f, hchange= %f, sensi= %f, maxangle= %f"),
               m_next_wp, m_BTW, m_DTW, m_XTE, leg_info.arrival,
               m_origin_to_dest, m_heading_change, m_prefs.sensitivity,
@@ -798,7 +814,7 @@ void AutoTrackRaymarine_pi::Compute() {
     else if (heading_change < 20.)
       m_wp_loop_max = 15;
     m_wp_loop = m_wp_loop_max;
-    LOG_VERBOSE(_(" m_wp_loop_max= %i, m_arrival_radius= %f, m_sog= %f, "
+    LOG_VERBOSE(wxString(" m_wp_loop_max= %i, m_arrival_radius= %f, m_sog= %f, "
                   "heading_change= %f"),
                 m_wp_loop_max, m_arrival_radius, m_sog, heading_change);
   }
@@ -812,7 +828,7 @@ void AutoTrackRaymarine_pi::Compute() {
     factor = ((double)(m_wp_loop_max - m_wp_loop)) / (double)m_wp_loop_max;
     xte =
         xte * 0.5 * (1. + factor);  // temporary lower xte to turn faster at wp
-    LOG_VERBOSE(_("  m_max= %i, m_wp_loop= %i, factor=%f, m_XTE=%f, xte=%f"),
+    LOG_VERBOSE(wxString("  m_max= %i, m_wp_loop= %i, factor=%f, m_XTE=%f, xte=%f"),
                 m_wp_loop_max, m_wp_loop, factor, m_XTE, xte);
     m_XTE_D = xte - m_XTE_P;  // difference, but lower at wp
     differential = d_factor * m_XTE_D;
@@ -878,7 +894,7 @@ void AutoTrackRaymarine_pi::Compute() {
     new_heading = m_BTW - max_angle;
   }
   MOD_ANGLE(new_heading);
-  LOG_VERBOSE(_(" new_heading= %f, m_BTW=%f, gamma= %f"), new_heading, m_BTW,
+  LOG_VERBOSE(wxString(" new_heading= %f, m_BTW=%f, gamma= %f"), new_heading, m_BTW,
               gamma);
   // don't turn too fast....
 
@@ -921,7 +937,7 @@ void AutoTrackRaymarine_pi::Compute() {
     }
   }
   MOD_ANGLE(intermediate_heading);
-  LOG_VERBOSE(_(" new_heading= %f, m_BTW= %f, intermediate_heading= %f, turn= "
+  LOG_VERBOSE(wxString(" new_heading= %f, m_BTW= %f, intermediate_heading= %f, turn= "
                 "%f, m_vessel_heading= %f"),
               new_heading, m_BTW, intermediate_heading, turn, m_vessel_heading);
   double mag_intermediate_heading = intermediate_heading - m_var;

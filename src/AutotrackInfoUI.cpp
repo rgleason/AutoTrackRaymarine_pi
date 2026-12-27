@@ -24,21 +24,21 @@ m_dialog::m_dialog( wxWindow* parent, wxWindowID id, const wxString& title, cons
 	wxGridSizer* gSizer7;
 	gSizer7 = new wxGridSizer( 0, 3, 0, 0 );
 
-	buttonAuto = new wxButton( this, wxID_ANY, wxT("Auto"), wxDefaultPosition, wxSize( -1,-1 ), 0|wxBORDER_DEFAULT );
+	buttonAuto = new wxButton( this, wxID_ANY, _("Auto"), wxDefaultPosition, wxSize( -1,-1 ), 0|wxBORDER_DEFAULT );
 	buttonAuto->SetFont( wxFont( 12, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Arial") ) );
 	buttonAuto->SetForegroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
 	buttonAuto->SetBackgroundColour( wxColour( 0, 128, 255 ) );
 
 	gSizer7->Add( buttonAuto, 0, wxALIGN_CENTER_HORIZONTAL|wxTOP, 5 );
 
-	buttonStandby = new wxButton( this, wxID_ANY, wxT("Standby"), wxDefaultPosition, wxSize( -1,-1 ), 0 );
+	buttonStandby = new wxButton( this, wxID_ANY, _("Standby"), wxDefaultPosition, wxSize( -1,-1 ), 0 );
 	buttonStandby->SetFont( wxFont( 12, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Arial") ) );
 	buttonStandby->SetForegroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
 	buttonStandby->SetBackgroundColour( wxColour( 255, 0, 0 ) );
 
 	gSizer7->Add( buttonStandby, 0, wxALIGN_CENTER_HORIZONTAL|wxTOP, 5 );
 
-	buttonTrack = new wxButton( this, wxID_ANY, wxT("Tracking"), wxDefaultPosition, wxSize( -1,-1 ), 0|wxBORDER_DEFAULT );
+	buttonTrack = new wxButton( this, wxID_ANY, _("Tracking"), wxDefaultPosition, wxSize( -1,-1 ), 0|wxBORDER_DEFAULT );
 	buttonTrack->SetFont( wxFont( 12, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Arial") ) );
 	buttonTrack->SetForegroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
 	buttonTrack->SetBackgroundColour( wxColour( 0, 255, 64 ) );
@@ -54,7 +54,7 @@ m_dialog::m_dialog( wxWindow* parent, wxWindowID id, const wxString& title, cons
 	wxGridSizer* gSizer4;
 	gSizer4 = new wxGridSizer( 4, 2, 0, 0 );
 
-	pilot_state = new wxTextCtrl( this, wxID_ANY, wxT("State"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
+	pilot_state = new wxTextCtrl( this, wxID_ANY, _("State"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
 	#ifdef __WXGTK__
 	if ( !pilot_state->HasFlag( wxTE_MULTILINE ) )
 	{
@@ -69,7 +69,7 @@ m_dialog::m_dialog( wxWindow* parent, wxWindowID id, const wxString& title, cons
 
 	gSizer4->Add( pilot_state, 0, wxALL, 5 );
 
-	TextStatus11 = new wxTextCtrl( this, wxID_ANY, wxT("Standby"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_CENTER );
+	TextStatus11 = new wxTextCtrl( this, wxID_ANY, _("Standby"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_CENTER );
 	#ifdef __WXGTK__
 	if ( !TextStatus11->HasFlag( wxTE_MULTILINE ) )
 	{
@@ -84,7 +84,7 @@ m_dialog::m_dialog( wxWindow* parent, wxWindowID id, const wxString& title, cons
 
 	gSizer4->Add( TextStatus11, 0, wxALL, 5 );
 
-	heading = new wxTextCtrl( this, wxID_ANY, wxT("Vessel Heading"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
+	heading = new wxTextCtrl( this, wxID_ANY, _("Vessel Heading"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
 	#ifdef __WXGTK__
 	if ( !heading->HasFlag( wxTE_MULTILINE ) )
 	{
@@ -114,7 +114,7 @@ m_dialog::m_dialog( wxWindow* parent, wxWindowID id, const wxString& title, cons
 
 	gSizer4->Add( TextStatus12, 0, wxALL, 5 );
 
-	track = new wxTextCtrl( this, wxID_ANY, wxT("Pilot Heading"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
+	track = new wxTextCtrl( this, wxID_ANY, _("Pilot Heading"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
 	#ifdef __WXGTK__
 	if ( !track->HasFlag( wxTE_MULTILINE ) )
 	{
@@ -144,7 +144,7 @@ m_dialog::m_dialog( wxWindow* parent, wxWindowID id, const wxString& title, cons
 
 	gSizer4->Add( TextStatus14, 0, wxALL, 5 );
 
-	XTE = new wxTextCtrl( this, wxID_ANY, wxT("XTE meters"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
+	XTE = new wxTextCtrl( this, wxID_ANY, _("XTE meters"), wxDefaultPosition, wxSize( -1,-1 ), wxTE_READONLY|wxTE_CENTER );
 	#ifdef __WXGTK__
 	if ( !XTE->HasFlag( wxTE_MULTILINE ) )
 	{

@@ -6,6 +6,7 @@ src/AutoTrackErrorUI.cpp
 src/Info.cpp
 src/icons.cpp
 src/ErrorDialog.cpp
+src/android_dialog.cpp
 src/AutoTrackRaymarine_pi.h
 src/PreferencesDialog.h
 src/AutotrackInfoUI.h
@@ -14,4 +15,5 @@ src/AutoTrackErrorUI.h
 src/Info.h
 src/icons.h
 src/ErrorDialog.h
+src/android_dialog.h
 src/PreferencesDialog.h

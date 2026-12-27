@@ -31,6 +31,7 @@
 
 #include "AutoTrackRaymarine_pi.h"
 #include "AutotrackInfoUI.h"
+#include "android_dialog.h"
 
 #define MOD_ANGLE(angle) if (angle < 0.01 && angle > -0.01) angle = 0.; if (angle < -0.) angle += 360.; if (angle >= 360.) angle -= 360.;
 
@@ -39,6 +40,9 @@ class InfoDialog : public m_dialog
 public:
   InfoDialog(wxWindow *parent, AutoTrackRaymarine_pi *pi)
     : m_dialog(parent), m_pi(pi) {
+#ifdef OWN_TITLE_ROW
+    SetUpForAndroid();
+#endif
   }
   ~InfoDialog() {};
   void UpdateInfo();
@@ -53,7 +57,14 @@ public:
   void EnableTrackButton(bool enable);
   void SetLabel(wxString label) {
   m_dialog::SetTitle(label);      
+#ifdef OWN_TITLE_ROW
+  m_titleRow->SetCaption(label);
+#endif
   }
+#ifdef OWN_TITLE_ROW
+  bool Show(bool show = true) override;
+  void SetColours();
+#endif
 
 private:
   /*void OnCancel(wxCommandEvent& event);
@@ -61,6 +72,21 @@ private:
 
   AutoTrackRaymarine_pi *m_pi;
 
+#ifdef OWN_TITLE_ROW
+  // Android: own header bar and resize corner, and text and buttons that
+  // follow the size of the window
+  void SetUpForAndroid();
+  void SetControlSizes(int points);
+  void Place();           // where the user put it, or as near as fits
+  void OnUserChange();    // moved or resized by the user
+
+  android_dialog::TitleRow *m_titleRow;
+  wxRect m_wanted;        // place and size the user gave it
+  wxSize m_fitted;        // client size the text was fitted to
+  wxRect m_screen;        // usable screen it was placed on
+  int m_points;           // text size
+  std::map<wxWindow *, wxString> m_colours;
+#endif
 };
 
 

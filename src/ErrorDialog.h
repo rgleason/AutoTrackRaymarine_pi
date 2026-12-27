@@ -28,6 +28,7 @@
 #define INC_ERRORDIALOG_H
 
 #include "AutoTrackRaymarine_pi.h"
+#include "android_dialog.h"
 #include "AutoTrackErrorUI.h"
 
 class ErrorDialog : public ErrorDialogBase
@@ -35,7 +36,9 @@ class ErrorDialog : public ErrorDialogBase
 public:
   ErrorDialog(wxWindow* parent, AutoTrackRaymarine_pi *pi)
     : ErrorDialogBase(parent), m_pi(*pi) {
-
+#ifdef OWN_TITLE_ROW
+    SetUpForAndroid();
+#endif
   }
   ~ErrorDialog();
 
@@ -43,6 +46,15 @@ public:
   void DisplayText1(wxString xx);
 private:
   void OnOk(wxCommandEvent& event);
+#ifdef OWN_TITLE_ROW
+  void SetUpForAndroid();
+  android_dialog::TitleRow* m_titleRow;
+
+public:
+  void SetColours();
+
+private:
+#endif
   AutoTrackRaymarine_pi& m_pi;
 };
 

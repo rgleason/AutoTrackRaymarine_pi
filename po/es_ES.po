@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: opencpn\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-10-19 20:27+0200\n"
+"POT-Creation-Date: 2026-12-27 08:25-0700\n"
 "PO-Revision-Date: 2023-11-13 06:55\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
@@ -17,51 +17,127 @@ msgstr ""
 "X-Crowdin-File: /plugins/AutoTrackRaymarine_pi/po/AutoTrackRaymarine_pi.pot\n"
 "X-Crowdin-File-ID: 460\n"
 
-#: src/AutoTrackRaymarine_pi.cpp:153 src/Info.cpp:35
+#: src/AutoTrackErrorUI.cpp:33
+msgid "Message"
+msgstr "Mensaje"
+
+#: src/AutoTrackErrorUI.h:47
+msgid "Autotrack Error"
+msgstr "Error de Autotrack"
+
+#: src/AutoTrackRaymarine_pi.cpp:136 src/AutotrackInfoUI.cpp:41 src/Info.cpp:34
 msgid "Tracking"
 msgstr "Seguimiento"
 
-#: src/AutoTrackRaymarine_pi.cpp:157
+#: src/AutoTrackRaymarine_pi.cpp:142
 msgid "AutoTrackRaymarine"
 msgstr "AutoTrackRaymarine"
 
-#: src/AutotrackPrefsUI.cpp:31
-msgid "Settings"
-msgstr "Ajustes"
+#: src/AutoTrackRaymarine_pi.cpp:149
+msgid "Show AutoTrackRaymarine Preferences"
+msgstr "Mostrar las preferencias de AutoTrackRaymarine"
 
-#: src/AutotrackPrefsUI.cpp:38
-msgid "Max Error Angle"
-msgstr "Máximo ángulo de error"
+#: src/AutoTrackRaymarine_pi.cpp:152
+msgid "Menu"
+msgstr "Menú"
 
-#: src/AutotrackPrefsUI.cpp:73
-msgid "Options"
-msgstr "Opciones"
+#: src/AutoTrackRaymarine_pi.cpp:475 src/AutoTrackRaymarine_pi.cpp:494
+msgid ""
+"No variation\n"
+" Activate WMM plugin"
+msgstr ""
+"Sin declinación\n"
+" Active el plugin WMM"
 
-#: src/AutotrackPrefsUI.cpp:80
-msgid "Confirm Bearing Change\n"
-"On Waypoint Arrival"
-msgstr "Confirmar cambio Rumbo\n"
-"al llegar al punto de ruta"
+#: src/AutoTrackRaymarine_pi.cpp:521
+#, c-format
+msgid "AutoTrackRaymarine v%i.%i.%i-%i"
+msgstr "AutoTrackRaymarine v%i.%i.%i-%i"
 
-#: src/AutotrackPrefsUI.cpp:83
-msgid "Intercept Route\n"
-"On Current Course"
-msgstr "Interceptar ruta\n"
-"en el rumbo actual"
+#: src/AutoTrackRaymarine_pi.cpp:677
+msgid "Large ArrivalRadius will be changed"
+msgstr "El radio de llegada es grande y se cambiará"
 
-#: src/AutotrackPrefsUI.h:55
-msgid "Autopilot Route Preferences"
-msgstr "Preferencias de ruta de Autopilot"
+#: src/AutoTrackRaymarine_pi.cpp:678
+msgid "Attention"
+msgstr "Atención"
 
-#: src/Info.cpp:37
+#: src/AutotrackInfoUI.cpp:27 src/Info.cpp:36
 msgid "Auto"
 msgstr "Auto"
 
-#: src/Info.cpp:39
+#: src/AutotrackInfoUI.cpp:34 src/AutotrackInfoUI.cpp:72 src/Info.cpp:39
 msgid "Standby"
 msgstr "En espera"
 
-#: src/Info.cpp:42 src/Info.cpp:50 src/Info.cpp:58
-msgid "----"
-msgstr "----"
+#: src/AutotrackInfoUI.cpp:57
+msgid "State"
+msgstr "Estado"
 
+#: src/AutotrackInfoUI.cpp:87
+msgid "Vessel Heading"
+msgstr "Rumbo del barco"
+
+#: src/AutotrackInfoUI.cpp:117
+msgid "Pilot Heading"
+msgstr "Rumbo del piloto"
+
+#: src/AutotrackInfoUI.cpp:147
+msgid "XTE meters"
+msgstr "XTE metros"
+
+#: src/AutotrackInfoUI.h:74
+msgid "Autopilot and Track Control"
+msgstr "Control de piloto automático y ruta"
+
+#: src/AutotrackPrefsUI.cpp:39
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/AutotrackPrefsUI.cpp:46
+msgid "Max Correction Angle"
+msgstr "Ángulo máximo de corrección"
+
+#: src/AutotrackPrefsUI.cpp:61
+msgid "Sensitivity"
+msgstr "Sensibilidad"
+
+#: src/AutotrackPrefsUI.cpp:76
+msgid "Logging On"
+msgstr "Registro activado"
+
+#: src/AutotrackPrefsUI.cpp:91
+msgid "Don't change PID parameters unless you know what you do"
+msgstr "No cambie los parámetros PID si no sabe lo que hace"
+
+#: src/AutotrackPrefsUI.cpp:95
+msgid "Default"
+msgstr "Predeterminado"
+
+#: src/AutotrackPrefsUI.cpp:106
+msgid "Proportional"
+msgstr "Proporcional"
+
+#: src/AutotrackPrefsUI.cpp:121
+msgid "Integral"
+msgstr "Integral"
+
+#: src/AutotrackPrefsUI.cpp:136
+msgid "Differential"
+msgstr "Derivativo"
+
+#: src/AutotrackPrefsUI.h:70
+msgid "AutoTrackRaymarine Preferences"
+msgstr "Preferencias de AutoTrackRaymarine"
+
+#: src/Info.cpp:54 src/Info.cpp:227
+msgid "no variation"
+msgstr "sin declinación"
+
+#: src/Info.cpp:81 src/Info.cpp:91 src/Info.cpp:132
+msgid "Pilot not seen"
+msgstr "Piloto no detectado"
+
+#: src/Info.cpp:143
+msgid "No active route"
+msgstr "No hay ruta activa"

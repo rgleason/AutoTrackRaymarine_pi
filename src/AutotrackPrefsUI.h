@@ -26,6 +26,7 @@
 #include <wx/textctrl.h>
 #include <wx/statbox.h>
 #include <wx/dialog.h>
+#include <wx/scrolwin.h>
 
 #include "wxWTranslateCatalog.h"
 
@@ -57,6 +58,7 @@ class PreferencesDialogBase : public wxDialog
 		wxStdDialogButtonSizer* m_sdbSizer1;
 		wxButton* m_sdbSizer1OK;
 		wxButton* m_sdbSizer1Cancel;
+		wxScrolledWindow* m_page = NULL;  // Android: the settings scroll
 
 		// Virtual event handlers, override them in your derived class
 		virtual void OnOk( wxCommandEvent& event ) { event.Skip(); }

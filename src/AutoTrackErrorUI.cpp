@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////
 
 #include "AutoTrackErrorUI.h"
+#include "android_dialog.h"
 
 ///////////////////////////////////////////////////////////////////////////
 
@@ -37,7 +38,7 @@ ErrorDialogBase::ErrorDialogBase( wxWindow* parent, wxWindowID id, const wxStrin
 	fgSizer6->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
 	fgSizer6->SetMinSize( wxSize( 300,100 ) );
-	m_textCtrl3 = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, _("AAA"), wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE );
+	m_textCtrl3 = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE );
 	#ifdef __WXGTK__
 	if ( !m_textCtrl3->HasFlag( wxTE_MULTILINE ) )
 	{
@@ -98,6 +99,14 @@ ErrorDialogBase::ErrorDialogBase( wxWindow* parent, wxWindowID id, const wxStrin
 
 	fgSizer8->Add( fgSizer181, 1, wxEXPAND, 5 );
 
+
+#ifdef OWN_TITLE_ROW
+	// The message grows with the window
+	fgSizer162->AddGrowableRow( 0 );
+	fgSizer6->AddGrowableCol( 0 );
+	fgSizer6->AddGrowableRow( 0 );
+	fgSizer6->GetItem( m_textCtrl3 )->SetFlag( wxEXPAND|wxALL );
+#endif
 
 	this->SetSizer( fgSizer8 );
 	this->Layout();

@@ -63,6 +63,16 @@
 #include "msvcdefs.h"
 #endif
 
+// Reads a number written with a point or a comma, whatever the language.
+// If the text is not a number, value stays as it was.
+inline bool ParseNumber(wxString text, double* value) {
+  text.Trim().Trim(false).Replace(",", ".");
+  double number;
+  if (!text.ToCDouble(&number)) return false;
+  *value = number;
+  return true;
+}
+
 //----------------------------------
 //    The PlugIn Class Definition
 //----------------------------------
@@ -197,10 +207,10 @@ public:
 #define AUTO 1
 #define TRACKING 2
   // default values for PID parameters
-#define P_FACTOR _("1.")
-#define I_FACTOR _("0.0075")
+#define P_FACTOR "1.0"
+#define I_FACTOR "0.0075"
   // was 0.3, instable occillations
-#define D_FACTOR _("5.")
+#define D_FACTOR "5.0"
   // back to 5 13-06-2025
 
   wxCriticalSection m_exclusive;
@@ -221,6 +231,7 @@ public:
     InfoDialog *m_info_dialog;
     
     void OnToolbarToolCallback(int id);
+    void SetColorScheme(PI_ColorScheme cs);
 
     // Icons
     wxString m_shareLocn;
