@@ -180,24 +180,33 @@ void InfoDialog::SetUpForAndroid() {
   wxTextCtrl* values[] = {TextStatus11, TextStatus12, TextStatus14,
                           TextStatus121};
   for (wxTextCtrl* value : values) value->SetEditable(false);
+  // The layout uses system colours here, which Android does not have
+  TextStatus11->SetBackgroundColour(wxColour(255, 255, 225));
+  wxButton* steps[] = {buttonDecOne, buttonDecTen, buttonIncTen, buttonIncOne};
+  for (wxButton* step : steps) {
+    step->SetForegroundColour(*wxBLACK);
+    step->SetBackgroundColour(wxColour(255, 192, 64));
+  }
 
-  // First time: the size the text needs, at the top right of the chart
+  // First time: small, to leave the chart free, at its top right
   const wxRect screen = android_dialog::UsableScreen();
   m_points = android_dialog::FitText(
-      this, wxSize(screen.width * 9 / 10, screen.height * 9 / 10),
-      android_dialog::DialogFontSize() * 6 / 10,
-      android_dialog::DialogFontSize(), android_dialog::DialogFontSize(),
+      this, wxSize(screen.width / 2, screen.height / 2),
+      android_dialog::DialogFontSize() * 4 / 10,
+      android_dialog::DialogFontSize() * 7 / 10,
+      android_dialog::DialogFontSize() * 7 / 10,
       [this](int points) { SetControlSizes(points); });
   const wxSize size = ClientToWindowSize(GetSizer()->GetMinSize());
   m_wanted = wxRect(wxPoint(screen.GetRight() + 1 - size.x, screen.y), size);
 
-  // Where the user left it
+  // Where the user left it. Not the AndroidX and so on of version 2.3.11,
+  // which had a dialog that was too large.
   wxFileConfig* pConf = GetOCPNConfigObject();
   pConf->SetPath(_T("/Settings/AutoTrackRaymarine"));
   long x, y, width, height;
-  if (pConf->Read("AndroidX", &x) && pConf->Read("AndroidY", &y) &&
-      pConf->Read("AndroidWidth", &width) &&
-      pConf->Read("AndroidHeight", &height) && width > 0 && height > 0)
+  if (pConf->Read("InfoX", &x) && pConf->Read("InfoY", &y) &&
+      pConf->Read("InfoWidth", &width) &&
+      pConf->Read("InfoHeight", &height) && width > 0 && height > 0)
     m_wanted = wxRect(x, y, width, height);
   Place();
 
@@ -216,8 +225,7 @@ void InfoDialog::SetColours() {
 }
 
 void InfoDialog::SetControlSizes(int points) {
-  // The layout has 10 point text, with larger text on the buttons
-  android_dialog::SetTextSize(this, points, 10);
+  android_dialog::SetTextSize(this, points);
   wxTextCtrl* names[] = {pilot_state, heading, track, XTE};
   for (wxTextCtrl* name : names)
     name->SetMinSize(android_dialog::TouchSize(name, name->GetValue()));
@@ -228,8 +236,10 @@ void InfoDialog::SetControlSizes(int points) {
   wxButton* buttons[] = {buttonAuto,   buttonStandby, buttonTrack,
                          buttonDecOne, buttonDecTen,  buttonIncTen,
                          buttonIncOne};
-  for (wxButton* button : buttons)
+  for (wxButton* button : buttons) {
+    android_dialog::SetTextSize(button, wxRound(points * 1.1));
     button->SetMinSize(android_dialog::TouchSize(button, button->GetLabel()));
+  }
 }
 
 void InfoDialog::Place() {
@@ -241,8 +251,15 @@ void InfoDialog::Place() {
   // Text as large as the window has room for
   const int normal = android_dialog::DialogFontSize();
   m_points = android_dialog::FitText(
-      this, room, normal * 6 / 10, normal * 3, m_points,
+      this, room, normal * 3 / 10, normal * 3, m_points,
       [this](int points) { SetControlSizes(points); });
+  // Not so small that buttons or boxes disappear
+  wxSize size = GetSizer()->GetMinSize();
+  size.IncTo(room);
+  if (size == room) return;
+  m_wanted.SetSize(ClientToWindowSize(size));
+  android_dialog::PlaceOnScreen(this, m_wanted);
+  m_fitted = GetClientSize();
 }
 
 void InfoDialog::OnUserChange() {
@@ -251,10 +268,10 @@ void InfoDialog::OnUserChange() {
   // Saved now: Android may end OpenCPN without closing the plugins
   wxFileConfig* pConf = GetOCPNConfigObject();
   pConf->SetPath(_T("/Settings/AutoTrackRaymarine"));
-  pConf->Write("AndroidX", (long)m_wanted.x);
-  pConf->Write("AndroidY", (long)m_wanted.y);
-  pConf->Write("AndroidWidth", (long)m_wanted.width);
-  pConf->Write("AndroidHeight", (long)m_wanted.height);
+  pConf->Write("InfoX", (long)m_wanted.x);
+  pConf->Write("InfoY", (long)m_wanted.y);
+  pConf->Write("InfoWidth", (long)m_wanted.width);
+  pConf->Write("InfoHeight", (long)m_wanted.height);
 }
 
 bool InfoDialog::Show(bool show) {

@@ -126,8 +126,9 @@ class ResizeGrip : public wxPanel {
 public:
   ResizeGrip(wxDialog* dialog, std::function<void()> changed)
       : wxPanel(dialog, wxID_ANY), m_dialog(dialog) {
-    const int side = 3 * dialog->GetCharHeight() / 2;
-    SetMinSize(wxSize(side, side));
+    // Low, but wide enough for a finger
+    const int line = dialog->GetCharHeight();
+    SetMinSize(wxSize(5 * line / 2, line));
     Bind(wxEVT_PAINT, &ResizeGrip::OnPaint, this);
     DragHandler handler;
     handler.start = [this]() { m_start = m_dialog->GetSize(); };
@@ -143,7 +144,7 @@ private:
     // Not smaller than the header bar and a few lines, not past the screen
     wxSize size = m_start + wxSize(moved.x, moved.y);
     size.IncTo(
-        wxSize(20 * m_dialog->GetCharWidth(), 8 * m_dialog->GetCharHeight()));
+        wxSize(10 * m_dialog->GetCharWidth(), 4 * m_dialog->GetCharHeight()));
     size.DecTo(wxSize(screen.GetRight() + 1 - wxMax(screen.x, pos.x),
                       screen.GetBottom() + 1 - wxMax(screen.y, pos.y)));
     if (size == m_dialog->GetSize()) return;
@@ -155,7 +156,7 @@ private:
   void OnPaint(wxPaintEvent&) {
     wxPaintDC dc(this);
     const wxSize size = GetClientSize();
-    const int step = wxMax(3, size.x / 5);
+    const int step = wxMax(3, size.y / 4);
     dc.SetPen(wxPen(OpenCPNColours().text, wxMax(1, step / 3)));
     for (int i = 1; i <= 3; i++)
       dc.DrawLine(size.x - i * step, size.y - 1, size.x - 1, size.y - i * step);
@@ -268,7 +269,7 @@ TitleRow::TitleRow(wxDialog* dialog, std::function<void()> changed)
     : wxPanel(dialog, wxID_ANY), m_dialog(dialog) {
   wxFont font = GetFont();
   font.SetWeight(wxFONTWEIGHT_BOLD);
-  const int height = 2 * GetCharHeight();
+  const int height = 8 * GetCharHeight() / 5;
   m_text = new wxStaticText(this, wxID_ANY, dialog->GetTitle(),
                             wxDefaultPosition, wxDefaultSize,
                             wxST_NO_AUTORESIZE);
@@ -360,24 +361,17 @@ int DialogFontSize() {
   return font && font->IsOk() ? wxMax(1, font->GetPointSize()) : 10;
 }
 
-void SetTextSize(wxWindow* window, int points, int design) {
+void SetTextSize(wxWindow* window, int points) {
   if (IsFrame(window)) return;
-  double size = points;
+  // Do not use the size of this font: Android's wxWidgets returns the system
+  // font, whatever was set, and its point size can be -1.
   wxFont font = window->GetFont();
-  if (design > 0 && !window->IsTopLevel()) {
-    // The size the layout gave it, also when this is not the first time
-    long original = window->GetClientData()
-                        ? (long)wxPtrToUInt(window->GetClientData())
-                        : (long)font.GetPointSize();
-    window->SetClientData(wxUIntToPtr((wxUIntPtr)original));
-    size *= std::sqrt((double)original / design);
-  }
   const wxFont* base = GetOCPNScaledFont_PlugIn("Dialog", 0);
   if (base && base->IsOk()) font.SetFaceName(base->GetFaceName());
-  font.SetPointSize(wxMax(1, wxRound(size)));
+  font.SetPointSize(wxMax(1, points));
   window->SetFont(font);
   for (wxWindow* child : window->GetChildren())
-    if (!child->IsTopLevel()) SetTextSize(child, points, design);
+    if (!child->IsTopLevel()) SetTextSize(child, points);
 }
 
 int FitText(wxDialog* dialog, const wxSize& room, int smallest, int largest,
@@ -471,6 +465,9 @@ void SyncColours(wxWindow* window, std::map<wxWindow*, wxString>& done) {
     const wxColour shown =
         window->IsTopLevel() ? back : Darker(back, c.light);
     const wxColour ink = Readable(text, shown);
+    // Switched off: paler, but still its own colour and readable
+    const wxColour pale = Mix(shown, c.back, 0.5);
+    const wxColour paleInk = Mix(Readable(text, pale), pale, 0.25);
     const wxString colours =
         "background-color: " + Css(shown) + "; color: " + Css(ink) + ";";
     if (window->IsTopLevel()) {
@@ -484,8 +481,7 @@ void SyncColours(wxWindow* window, std::map<wxWindow*, wxString>& done) {
             Css(Mix(shown, ink, 0.25)) +
             "; } "
             "QPushButton:disabled { background-color: " +
-            Css(Mix(c.back, c.text, 0.1)) + "; color: " +
-            Css(Mix(c.back, c.text, 0.5)) + "; }";
+            Css(pale) + "; color: " + Css(paleInk) + "; }";
     } else if (wxDynamicCast(window, wxTextCtrl)) {
       css = colours + " border: 1px solid #808080; padding: 0px;";
     }

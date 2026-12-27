@@ -57,10 +57,8 @@ TitleRow* AddTitleRow(wxDialog* dialog,
 int DialogFontSize();
 
 // Gives the window and its controls OpenCPN's dialog font at this size, but
-// not the header bar, which stays easy to tap. design: the point size that
-// the layout uses for normal text. Controls with a larger or smaller font
-// keep that order, closer together; 0 makes all text the same size.
-void SetTextSize(wxWindow* window, int points, int design = 0);
+// not the header bar, which stays easy to tap.
+void SetTextSize(wxWindow* window, int points);
 
 // The largest text, from smallest to largest points, with which the dialog's
 // contents fit in this client size. apply(points) sets the text size and the
