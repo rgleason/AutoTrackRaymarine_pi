@@ -346,6 +346,9 @@ bool AutoTrackRaymarine_pi::DeInit(void) {
     m_PreferencesDialog = NULL;
   }
 
+#ifdef OWN_TITLE_ROW
+  android_dialog::ReleaseTouch();
+#endif
   return true;
 }
 

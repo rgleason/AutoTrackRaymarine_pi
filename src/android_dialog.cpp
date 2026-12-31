@@ -5,6 +5,7 @@
 #ifdef OWN_TITLE_ROW
 
 #include <cmath>
+#include <set>
 #include <cstdlib>
 
 #include <wx/spinctrl.h>
@@ -42,6 +43,14 @@ struct DragHandler {
   std::function<void()> end;
 };
 
+class FingerDrag;
+
+// All that exist now, for ReleaseTouch()
+std::set<FingerDrag*>& Drags() {
+  static std::set<FingerDrag*> drags;
+  return drags;
+}
+
 #ifdef __OCPN__ANDROID__
 // Watches Qt's mouse events, which Qt also makes from touches. The wx mouse
 // and gesture events are not reliable on Android: a label consumes the
@@ -51,7 +60,9 @@ public:
   FingerDrag(wxWindow* window, const DragHandler& handler)
       : QObject(window->GetHandle()), m_handler(handler), m_active(false) {
     window->GetHandle()->installEventFilter(this);
+    Drags().insert(this);
   }
+  ~FingerDrag() override { Drags().erase(this); }
 
 protected:
   bool eventFilter(QObject*, QEvent* event) override {
@@ -91,7 +102,9 @@ public:
     window->Bind(wxEVT_LEFT_UP, &FingerDrag::OnMouse, this);
     window->Bind(wxEVT_MOUSE_CAPTURE_LOST,
                  [this](wxMouseCaptureLostEvent&) { m_active = false; });
+    Drags().insert(this);
   }
+  ~FingerDrag() override { Drags().erase(this); }
 
 private:
   void OnMouse(wxMouseEvent& event) {
@@ -263,6 +276,10 @@ void PlaceOnScreen(wxWindow* window, wxRect rect) {
   if (rect == window->GetRect()) return;
   window->SetSize(rect);
   window->Layout();
+}
+
+void ReleaseTouch() {
+  while (!Drags().empty()) delete *Drags().begin();
 }
 
 TitleRow::TitleRow(wxDialog* dialog, std::function<void()> changed)
